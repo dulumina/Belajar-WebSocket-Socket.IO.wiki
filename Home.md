@@ -83,82 +83,83 @@ Panjang juga penjelasannya :D , sekarang kita mulai coding untuk bagian clientny
 Membuat Client WebSocket Dengan Socket.IO Dan Material Design
 Untuk client, kali ini kita akan gunakan material design, loh knp gx pakai bootstrap aja ? alasannya penulis pengen nyobain material design :P . Bosen kan kalau terus - terusan pakai bootstrap, sekali - kali pakai material design biar bagus tampilannya. Oke silahkan buat sebuah folder views di dalam root folder project. buat file layout.jade di dalam folder views, layout.jade berfungsi sebagai layout utama sehingga kita akan lakukan import js, css, img dan lain - lain disini. Berikut kodingannya.
 
-`doctype html`
-`html(lang='en')`
-  `head`
-    `meta(charset='utf-8')`
-    `meta(name='viewport', content='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no')`
-    `meta(name='description', content='Belajar WebSocket')`
-    `meta(name='keywords', content='keywords')`
-    `meta(name='author', content='Rizki Mufrizal')`
-    `meta(name="robots", content="index, follow")`
+> `doctype html`
+> `html(lang='en')`
+>   `head`
+>     `meta(charset='utf-8')`
+>     `meta(name='viewport', content='width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no')`
+>     `meta(name='description', content='Belajar WebSocket')`
+>     `meta(name='keywords', content='keywords')`
+>     `meta(name='author', content='Rizki Mufrizal')`
+>     `meta(name="robots", content="index, follow")`
 
-    `block title`
-      `title Default title`
+>     `block title`
+>       `title Default title`
 
-    `//- ----- CSS Files ----- //`
-    `link(rel='stylesheet', href='/bootstrap/dist/css/bootstrap.min.css')`
-    `link(rel='stylesheet', href='/bootstrap-material-design/dist/css/material.min.css')`
+>     `//- ----- CSS Files ----- //`
+>     `link(rel='stylesheet', href='/bootstrap/dist/css/bootstrap.min.css')`
+>     `link(rel='stylesheet', href='/bootstrap-material-design/dist/css/material.min.css')`
 
-  `body`
-    `block content`
+>   `body`
+>     `block content`
 
-    `//- ----- JS Files ----- //`
-    `script(type='text/javascript', src='/jquery/dist/jquery.min.js')`
-    `script(type='text/javascript', src='/socket.io-client/socket.io.js')`
-    `script(type='text/javascript', src='/bootstrap/dist/js/bootstrap.min.js')`
-    `script(type='text/javascript', src='/bootstrap-material-design/dist/js/material.min.js')`
+>     `//- ----- JS Files ----- //`
+>     `script(type='text/javascript', src='/jquery/dist/jquery.min.js')`
+>     `script(type='text/javascript', src='/socket.io-client/socket.io.js')`
+>     `script(type='text/javascript', src='/bootstrap/dist/js/bootstrap.min.js')`
+>     `script(type='text/javascript', src='/bootstrap-material-design/dist/js/material.min.js')`
 
-    `script(type='text/javascript', src='/scripts/BelajarWebSocket.js')  `
+>     `script(type='text/javascript', src='/scripts/BelajarWebSocket.js')  `
+
 Sama seperti html biasa, bedanya disini kita menggunakan template engine jade sehingga tidak perlu tag penutup. Oke selanjutnya buat file index.jade di dalam folder views, file index.jade nantinya akan berfungsi sebagai root page. Berikut kodingannya.
 
-`extends ./layout.jade`
+> `extends ./layout.jade`
 
-`block title`
-  `title Belajar WebSocket`
-`block content`
-  `div.container`
-    `div.row`
-      `div.col-xs-5.col-md-3`
-      `div.col-xs-5.col-md-6`
-        `div.panel.panel-primary`
-          `div.panel-heading`
-            `h3.panel-title Aplikasi Chat`
-          `div.panel-body`
-            `ul(id="listPesan")`
-          `div.panel-footer`
-            `div.form-group`
-              `input(id="nama", type="text", placeholder="Masukkan Nama Anda").form-control.floating-label`
-            `div.form-group`
-              `textarea(id="pesan", placeholder="Masukkan Pesan Anda").form-control.floating-label`
-            `button(id="kirim", type="button").btn.btn-primary.btn-fab.btn-raised.mdi-content-send`
+> `block title`
+>   `title Belajar WebSocket`
+> `block content`
+>   `div.container`
+>     `div.row`
+>       `div.col-xs-5.col-md-3`
+>       `div.col-xs-5.col-md-6`
+>         `div.panel.panel-primary`
+>           `div.panel-heading`
+>             `h3.panel-title Aplikasi Chat`
+>           `div.panel-body`
+>             `ul(id="listPesan")`
+>           `div.panel-footer`
+>             `div.form-group`
+>               `input(id="nama", type="text", placeholder="Masukkan Nama Anda").form-control.floating-label`
+>             `div.form-group`
+>               `textarea(id="pesan", placeholder="Masukkan Pesan Anda").form-control.floating-label`
+>             `button(id="kirim", type="button").btn.btn-primary.btn-fab.btn-raised.mdi-content-send`
 Teryata tidak hanya java yang bisa menggunakan extend, template engine juga bisa :D secara otomatis file layout.jade akan di include di dalam file index.jade ini salah satu fungsi template engine, jadinya kita tidak perlu banyak - banyak mendeklarasikan file js, css dan img :) . jangan lupa dari masing - masing komponent seperti input, button dan list dikasih id fungsinya nanti kita akan mengambil value dari masing - masing komponent tersebut dengan bantuan JQuery.
 
 Selesai untuk layoutnya, selanjutnya buat folder public di dalam folder root folder project, buat juga folder scripts di dalam folder public. Buat sebuah file BelajarWebSocket.js di dalam folder scripts. Nah file BelajarWebSocket.js kita akan isi dengan konfigurasi JQuery dan Socket.IO. Berikut codingan nya.
 
-`'use strict';`
+> `'use strict';`
 
-`var socket = io();`
-`var DataChatKirim = {};`
+> `var socket = io();`
+> `var DataChatKirim = {};`
 
-`$(document).ready(function() {`
-  `$('#kirim').on('click', function() {`
-    `DataChatKirim.nama = $('#nama').val();`
-    `DataChatKirim.pesan = $('#pesan').val();`
+> `$(document).ready(function() {`
+>   `$('#kirim').on('click', function() {`
+>     `DataChatKirim.nama = $('#nama').val();`
+>     `DataChatKirim.pesan = $('#pesan').val();`
 
-    `socket.emit('chat:pesan', DataChatKirim);`
-    `$('#nama').val('');`
-    `$('#pesan').val('');`
-  `});`
-`});`
+>     `socket.emit('chat:pesan', DataChatKirim);`
+>     `$('#nama').val('');`
+>     `$('#pesan').val('');`
+>   `});`
+> `});`
 
-`socket.on('chat:pesan', function(DataChat) {`
-  `if (DataChatKirim.nama === DataChat.nama) {`
-    `$('#listPesan').prepend($('<li class="list-group-item text-right">').text(DataChat.nama + ' : ' + DataChat.pesan));`
-  `} else {`
-    `$('#listPesan').prepend($('<li class="list-group-item text-left">').text(DataChat.nama + ' : ' + DataChat.pesan));`
-  `}`
-`});`
+> `socket.on('chat:pesan', function(DataChat) {`
+>   `if (DataChatKirim.nama === DataChat.nama) {`
+>     `$('#listPesan').prepend($('<li class="list-group-item text-right">').text(DataChat.nama + ' : ' + DataChat.pesan));`
+>   `} else {`
+>     `$('#listPesan').prepend($('<li class="list-group-item text-left">').text(DataChat.nama + ' : ' + DataChat.pesan));`
+>   `}`
+> `});`
 Berikut penjelasan singkat dari codingan diatas.
 
 var socket = io(); berfungsi untuk mendeklarasikan koneksi websocket
@@ -186,19 +187,19 @@ Heroku merupakan hosting gratis untuk percobaan aplikasi, heroku mendukung beber
 
 Buatlah sebuah file Procfile di dalam root folder, kemudian isikan kodingan berikut.
 
-`web: node app.js`
+> `web: node app.js`
 buat sebuah file .gitignore agar folder node_modules dan bower_components tidak ikut dicommit, masukkan codingan berikut pada file .gitignore.
 
-`bower_components/`
-`node_modules/`
+> `bower_components/`
+> `node_modules/`
 Inisialisasi dengan menggunakan perintah git init, buatlah sebuat project pada dashboard heroku. Kemudian buka file package.json pada bagian scripts ganti test menjadi
 
-`"postinstall": "./node_modules/bower/bin/bower install"`
+> `"postinstall": "./node_modules/bower/bin/bower install"`
 hasilnya seperti ini
 
-`"scripts": {`
-  `"postinstall": "./node_modules/bower/bin/bower install"`
-`}`
+> `"scripts": {`
+>   `"postinstall": "./node_modules/bower/bin/bower install"`
+> `}`
 Install bower pada aplikasi dengan perintah npm install bower --save. Disini penulis membuat aplikasi pada heroku dengan nama aplikasichat kemudian jalankan perintah heroku git:remote -a aplikasichat pada root folder project. Tambah semua file agar dapat dicommit dengan perintah git add . Kemudian commit dengan perintah git commit -am "aplikasi chat" kemudian push semua source code ke heroku dengan perintah git push heroku master. Tunggu hingga selesai, jika berhasil maka akan muncul seperti ini.
 
 ![](https://rizkimufrizal.github.io/images/Screenshot%20from%202015-10-14%2015:22:23.png)
